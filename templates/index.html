@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics Modelling Lab | K.S.Chandra 2026</title>
+  
+  <!-- Modern Inter Font & Google Material Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cosmic: {
+              950: '#040814',
+              900: '#070e1c',
+              850: '#0b162c',
+              800: '#0f203f',
+              700: '#172f5c',
+              600: '#1e4080',
+            },
+            accent: {
+              cyan: '#38bdf8',
+              teal: '#14b8a6',
+              amber: '#f59e0b',
+              rose: '#f43f5e',
+              purple: '#a855f7',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Plotly.js -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+  <!-- KaTeX for crisp LaTeX formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-slate-50 dark:bg-cosmic-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-cosmic-900/90 backdrop-blur-md border-b border-slate-200 dark:border-cosmic-800 px-4 py-2.5 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20">
+        <span class="material-icons text-2xl">science</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-cyan-600 to-indigo-600 dark:from-cyan-400 dark:to-indigo-300 bg-clip-text text-transparent">Physics Modelling Lab</h1>
+          <span class="px-2 py-0.5 text-[11px] font-semibold bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 rounded-full border border-cyan-200 dark:border-cyan-800/60">v2.0 Clean Engine</span>
+        </div>
+        <p class="text-xs text-slate-700 dark:text-slate-300 font-medium tracking-wide">Concept &amp; Design by K.S.Chandra 2026 &bull; <a href="mailto:kavikondalaschandra@gmail.com" class="text-cyan-600 dark:text-cyan-400 hover:underline font-mono">kavikondalaschandra@gmail.com</a></p>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Status Badge -->
+      <div id="statusBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="statusText">Simulation Ready</span>
+      </div>
+
+      <!-- Theme Toggle -->
+      <div class="flex items-center bg-slate-100 dark:bg-cosmic-850 p-1 rounded-lg border border-slate-200 dark:border-cosmic-800">
+        <button id="themeLight" class="px-2 py-1 text-xs rounded font-medium flex items-center gap-1 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white" title="Light Theme">
+          <span class="material-icons text-sm">light_mode</span>
+        </button>
+        <button id="themeDark" class="px-2 py-1 text-xs rounded font-medium flex items-center gap-1 bg-white dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 shadow-sm" title="Dark Theme">
+          <span class="material-icons text-sm">dark_mode</span>
+        </button>
+      </div>
+
+      <!-- About & References Modal Trigger -->
+      <button id="openAboutBtn" class="p-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-cosmic-800 transition" title="Citations &amp; Scientific References">
+        <span class="material-icons text-xl">menu_book</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    
+    <!-- Left Sidebar: Controls & Parameters -->
+    <aside class="w-full lg:w-96 bg-white dark:bg-cosmic-900 border-r border-slate-200 dark:border-cosmic-800 flex flex-col h-auto lg:h-[calc(100vh-61px)] overflow-y-auto">
+      
+      <!-- Model Selection Card -->
+      <div class="p-4 border-b border-slate-200 dark:border-cosmic-800">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Physics Domain</label>
+        
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap gap-1 mb-3" id="categoryPills">
+          <button class="cat-pill active text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="All">All</button>
+          <button class="cat-pill text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="Mechanics">Mechanics</button>
+          <button class="cat-pill text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="Waves">Waves</button>
+          <button class="cat-pill text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="Thermodynamics">Thermal</button>
+          <button class="cat-pill text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="Astrophysics">Astro</button>
+          <button class="cat-pill text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="Electromagnetism">EM</button>
+          <button class="cat-pill text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="Fluid Dynamics">Fluids</button>
+          <button class="cat-pill text-xs px-2.5 py-1 rounded-md font-medium transition" data-cat="Quantum">Quantum</button>
+        </div>
+
+        <!-- Model Select -->
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Model</label>
+        <div class="relative">
+          <select id="modelSelect" class="w-full bg-slate-50 dark:bg-cosmic-850 border border-slate-300 dark:border-cosmic-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 font-medium">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+
+        <!-- Presets Bar -->
+        <div id="presetContainer" class="mt-3">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Presets</label>
+          <select id="presetSelect" class="w-full bg-slate-50 dark:bg-cosmic-850 border border-slate-300 dark:border-cosmic-700 text-slate-900 dark:text-slate-100 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="">-- Choose a Preset --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Buttons Card -->
+      <div class="p-4 border-b border-slate-200 dark:border-cosmic-800 bg-slate-50/50 dark:bg-cosmic-850/30">
+        <div class="flex items-center gap-2 mb-2">
+          <button id="runBtn" class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold py-2 px-4 rounded-lg shadow-md shadow-cyan-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <span class="material-icons text-lg">play_arrow</span>
+            <span>Compute Simulation</span>
+          </button>
+          <button id="resetBtn" class="bg-slate-200 hover:bg-slate-300 dark:bg-cosmic-800 dark:hover:bg-cosmic-700 text-slate-700 dark:text-slate-300 p-2 rounded-lg transition" title="Reset Default Parameters">
+            <span class="material-icons text-lg">restart_alt</span>
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="exportJsonBtn" class="flex-1 bg-slate-200 hover:bg-slate-300 dark:bg-cosmic-800 dark:hover:bg-cosmic-700 text-slate-700 dark:text-slate-200 text-xs py-1.5 px-2 rounded font-medium flex items-center justify-center gap-1 transition">
+            <span class="material-icons text-sm">download</span> JSON
+          </button>
+          <button id="exportCsvBtn" class="flex-1 bg-slate-200 hover:bg-slate-300 dark:bg-cosmic-800 dark:hover:bg-cosmic-700 text-slate-700 dark:text-slate-200 text-xs py-1.5 px-2 rounded font-medium flex items-center justify-center gap-1 transition">
+            <span class="material-icons text-sm">table_chart</span> CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Animation Controller (Visible for animated models) -->
+      <div id="animationPanel" class="p-4 border-b border-slate-200 dark:border-cosmic-800 bg-cyan-950/10 dark:bg-cyan-950/20">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
+            <span class="material-icons text-sm">animation</span> Time Evolution
+          </span>
+          <span id="animTimeDisplay" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">t = 0.00 s</span>
+        </div>
+
+        <!-- Scrubber -->
+        <input type="range" id="animScrubber" min="0" max="39" value="0" class="w-full accent-cyan-500 mb-2 cursor-pointer">
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1">
+            <button id="animPrevBtn" class="p-1 rounded hover:bg-cyan-500/20 text-slate-700 dark:text-slate-300">
+              <span class="material-icons text-base">skip_previous</span>
+            </button>
+            <button id="animPlayBtn" class="p-1.5 rounded-full bg-cyan-500 hover:bg-cyan-400 text-white shadow-sm flex items-center justify-center">
+              <span id="animPlayIcon" class="material-icons text-base">play_arrow</span>
+            </button>
+            <button id="animNextBtn" class="p-1 rounded hover:bg-cyan-500/20 text-slate-700 dark:text-slate-300">
+              <span class="material-icons text-base">skip_next</span>
+            </button>
+          </div>
+
+          <!-- Speed -->
+          <div class="flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <span>Speed:</span>
+            <div class="flex bg-slate-200 dark:bg-cosmic-800 rounded p-0.5">
+              <button class="anim-speed-btn px-1.5 py-0.5 rounded text-[10px] transition" data-speed="0.5">0.5x</button>
+              <button class="anim-speed-btn active px-1.5 py-0.5 rounded text-[10px] transition bg-cyan-500 text-white" data-speed="1.0">1x</button>
+              <button class="anim-speed-btn px-1.5 py-0.5 rounded text-[10px] transition" data-speed="2.0">2x</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Parameters Panel -->
+      <div class="p-4 flex-1">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Parameters</h3>
+        <div id="parametersList" class="space-y-4">
+          <!-- Dynamically injected parameter sliders/inputs -->
+        </div>
+      </div>
+
+      <!-- Footer Credits in Sidebar -->
+      <div class="p-3 bg-slate-100 dark:bg-cosmic-950 border-t border-slate-200 dark:border-cosmic-800 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p class="font-semibold text-slate-700 dark:text-slate-300">Physics Modelling Lab</p>
+        <p class="text-[11px]">Concept &amp; Design by K.S.Chandra 2026</p>
+        <p class="text-[11px] mt-0.5"><a href="mailto:kavikondalaschandra@gmail.com" class="text-cyan-600 dark:text-cyan-400 hover:underline font-mono">kavikondalaschandra@gmail.com</a></p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area: Views, Plots, 3D, and Analysis -->
+    <main class="flex-1 flex flex-col h-auto lg:h-[calc(100vh-61px)] overflow-y-auto bg-slate-100/50 dark:bg-cosmic-950">
+      
+      <!-- View Navigation Tabs Toolbar -->
+      <div class="bg-white dark:bg-cosmic-900 border-b border-slate-200 dark:border-cosmic-800 px-4 py-2 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        
+        <!-- Tabs: 2D Plots | 3D Panel | Split View | Theory & Formulas | Diagnostics -->
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-cosmic-850 p-1 rounded-lg border border-slate-200 dark:border-cosmic-800" id="viewTabs">
+          <button class="view-tab active px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition bg-white dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 shadow-xs" data-view="2d">
+            <span class="material-icons text-sm">show_chart</span> 2D Plots
+          </button>
+          <button class="view-tab px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-view="3d">
+            <span class="material-icons text-sm">view_in_ar</span> 3D Panel
+          </button>
+          <button class="view-tab px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-view="split">
+            <span class="material-icons text-sm">dashboard</span> Split
+          </button>
+          <button class="view-tab px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-view="theory">
+            <span class="material-icons text-sm">functions</span> Theory
+          </button>
+          <button class="view-tab px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white" data-view="diagnostics">
+            <span class="material-icons text-sm">analytics</span> Diagnostics
+          </button>
+        </div>
+
+        <!-- Context Controls for Active View -->
+        <div class="flex items-center gap-2">
+          <!-- Plot Selector for 2D View -->
+          <div id="plotViewSelectorWrapper" class="flex items-center gap-1.5">
+            <label class="text-xs text-slate-500 dark:text-slate-400 font-medium">View:</label>
+            <select id="plotTypeSelect" class="bg-slate-50 dark:bg-cosmic-850 border border-slate-300 dark:border-cosmic-700 text-slate-900 dark:text-slate-100 rounded px-2.5 py-1 text-xs focus:ring-2 focus:ring-cyan-500">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <!-- 3D Camera Controls (Only in 3D / Split) -->
+          <div id="cameraPresetWrapper" class="hidden flex items-center gap-1 bg-slate-100 dark:bg-cosmic-850 p-0.5 rounded border border-slate-200 dark:border-cosmic-800 text-xs">
+            <span class="text-[11px] px-1 text-slate-400 font-medium">Cam:</span>
+            <button class="cam-preset-btn px-1.5 py-0.5 rounded text-[11px] hover:bg-slate-200 dark:hover:bg-cosmic-700" data-preset="iso">Iso</button>
+            <button class="cam-preset-btn px-1.5 py-0.5 rounded text-[11px] hover:bg-slate-200 dark:hover:bg-cosmic-700" data-preset="top">Top</button>
+            <button class="cam-preset-btn px-1.5 py-0.5 rounded text-[11px] hover:bg-slate-200 dark:hover:bg-cosmic-700" data-preset="front">Front</button>
+            <button class="cam-preset-btn px-1.5 py-0.5 rounded text-[11px] hover:bg-slate-200 dark:hover:bg-cosmic-700" data-preset="side">Side</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Display Views Container -->
+      <div class="flex-1 p-4 flex flex-col gap-4">
+        
+        <!-- View: 2D Plots -->
+        <div id="view2DContainer" class="view-panel flex-1 flex flex-col bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-xl p-3 shadow-xs min-h-[500px]">
+          <div id="plot2d" class="flex-1 w-full h-full min-h-[480px]"></div>
+        </div>
+
+        <!-- View: 3D Panel -->
+        <div id="view3DContainer" class="view-panel hidden flex-1 flex flex-col bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-xl p-3 shadow-xs min-h-[500px]">
+          <div id="plot3d" class="flex-1 w-full h-full min-h-[480px]"></div>
+        </div>
+
+        <!-- View: Split (2D + 3D) -->
+        <div id="viewSplitContainer" class="view-panel hidden flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[500px]">
+          <div class="bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-xl p-3 shadow-xs flex flex-col">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">2D Analysis Curve</h4>
+            <div id="plotSplit2d" class="flex-1 w-full h-full min-h-[420px]"></div>
+          </div>
+          <div class="bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-xl p-3 shadow-xs flex flex-col">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">3D Spatial &amp; Vector View</h4>
+            <div id="plotSplit3d" class="flex-1 w-full h-full min-h-[420px]"></div>
+          </div>
+        </div>
+
+        <!-- View: Theory & Formulas -->
+        <div id="viewTheoryContainer" class="view-panel hidden flex-1 bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-xl p-6 shadow-xs overflow-y-auto">
+          <div class="max-w-3xl mx-auto space-y-6">
+            <div class="border-b border-slate-200 dark:border-cosmic-800 pb-4">
+              <span class="text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Mathematical Physics Formulation</span>
+              <h2 id="theoryTitle" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">Physics Equation</h2>
+            </div>
+
+            <!-- KaTeX Formula Box -->
+            <div class="p-6 rounded-xl bg-slate-50 dark:bg-cosmic-850 border border-slate-200 dark:border-cosmic-700 shadow-inner overflow-x-auto text-center">
+              <div id="theoryFormula" class="text-lg md:text-xl py-2"></div>
+            </div>
+
+            <!-- Theory Description -->
+            <div>
+              <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Physical Mechanism &amp; Conservation Laws</h3>
+              <p id="theoryDescription" class="text-slate-700 dark:text-slate-300 text-sm leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- View: Diagnostics & Results -->
+        <div id="viewDiagnosticsContainer" class="view-panel hidden flex-1 grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Scientific Metrics Card (Col 1) -->
+          <div class="bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-xl p-4 shadow-xs">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+              <span class="material-icons text-sm text-cyan-500">calculate</span> Calculated Quantities
+            </h3>
+            <div id="metricsList" class="space-y-2">
+              <!-- Dynamically populated metrics -->
+            </div>
+          </div>
+
+          <!-- Diagnostic Log (Col 2 & 3) -->
+          <div class="lg:col-span-2 bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-xl p-4 shadow-xs flex flex-col">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+              <span class="material-icons text-sm text-amber-500">terminal</span> Simulation Log &amp; Verification
+            </h3>
+            <pre id="diagnosticLog" class="flex-1 p-3 bg-slate-50 dark:bg-cosmic-950 text-slate-800 dark:text-slate-200 rounded-lg font-mono text-xs overflow-y-auto border border-slate-200 dark:border-cosmic-800 whitespace-pre-wrap"></pre>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Citations & References Modal -->
+  <div id="aboutModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-cosmic-900 border border-slate-200 dark:border-cosmic-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-cosmic-800 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="material-icons text-cyan-500">menu_book</span>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Citations &amp; Scientific References</h2>
+        </div>
+        <button id="closeAboutBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+        <div class="p-3 bg-cyan-950/20 border border-cyan-800/40 rounded-lg">
+          <p class="font-bold text-cyan-400 text-sm">Physics Modelling Lab — Concept &amp; Design by K.S.Chandra 2026</p>
+          <p class="text-xs text-slate-300 mt-1">
+            Author Email: <a href="mailto:kavikondalaschandra@gmail.com" class="text-cyan-400 font-mono underline hover:text-cyan-300">kavikondalaschandra@gmail.com</a>
+            <span class="text-slate-400">(for inquiries, technical feedback, and further scientific communication)</span>
+          </p>
+          <p class="text-slate-400 mt-1">Rebuilt &amp; overhauled into an ultra-fast, zero-lag, production-ready Python simulation architecture with interactive 2D/3D WebGL visualizations.</p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">1. Classical Mechanics &amp; Non-linear Dynamics</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Goldstein, H., Poole, C., &amp; Safko, J.</strong> (2002). <em>Classical Mechanics</em> (3rd ed.). Addison-Wesley. [Lagrangian dynamics, central forces, phase space].</li>
+            <li><strong>Taylor, J. R.</strong> (2005). <em>Classical Mechanics</em>. University Science Books. [Quadratic drag aerodynamics, driven damped harmonic resonance].</li>
+            <li><strong>Strogatz, S. H.</strong> (2018). <em>Nonlinear Dynamics and Chaos</em> (2nd ed.). CRC Press. [Phase portraits, limit cycles, and non-linear pendulum separatrices].</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">2. Celestial Mechanics &amp; Astrodynamics</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Bate, R. R., Mueller, D. D., &amp; White, J. E.</strong> (1971). <em>Fundamentals of Astrodynamics</em>. Dover. [Two-body Keplerian problem, orbital elements, vis-viva equation].</li>
+            <li><strong>Curtis, H. D.</strong> (2020). <em>Orbital Mechanics for Engineering Students</em> (4th ed.). Butterworth-Heinemann. [Specific orbital energy &amp; angular momentum invariants].</li>
+            <li><strong>Battin, R. H.</strong> (1999). <em>An Introduction to the Mathematics and Methods of Astrodynamics</em>. AIAA. [High-order orbital integration].</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">3. Electrodynamics &amp; Potential Fields</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Griffiths, D. J.</strong> (2017). <em>Introduction to Electrodynamics</em> (4th ed.). Cambridge University Press. [Coulomb's law, multipole field configurations, potential fields].</li>
+            <li><strong>Jackson, J. D.</strong> (1999). <em>Classical Electrodynamics</em> (3rd ed.). John Wiley &amp; Sons. [Lorentz force particle trajectories].</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">4. Partial Differential Equations (Waves &amp; Heat)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Haberman, R.</strong> (2013). <em>Applied Partial Differential Equations with Fourier Series and Boundary Value Problems</em> (5th ed.). Pearson. [Method of Lines, heat diffusion relaxation].</li>
+            <li><strong>Strauss, W. A.</strong> (2007). <em>Partial Differential Equations: An Introduction</em> (2nd ed.). John Wiley &amp; Sons. [1D wave equation, D'Alembert solution, reflections].</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">5. Incompressible Fluid Dynamics</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Ghia, U., Ghia, K. N., &amp; Shin, C. T.</strong> (1982). High-Re solutions for incompressible flow using the Navier-Stokes equations. <em>J. Comput. Phys.</em>, 48(3), 387–411. [Benchmark lid-driven cavity recirculating flow].</li>
+            <li><strong>Kundu, P. K., Cohen, I. M., &amp; Dowling, D. R.</strong> (2015). <em>Fluid Mechanics</em> (6th ed.). Academic Press. [Vorticity-streamfunction formulation].</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">6. Quantum Mechanics</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Griffiths, D. J., &amp; Schroeter, D. F.</strong> (2018). <em>Introduction to Quantum Mechanics</em> (3rd ed.). Cambridge University Press. [1D Schrödinger equation, infinite well, harmonic oscillator].</li>
+            <li><strong>Shankar, R.</strong> (2011). <em>Principles of Quantum Mechanics</em> (2nd ed.). Springer. [Eigenstate expansions, unitary time evolution, quantum beating].</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">7. Thermodynamics &amp; Statistical Physics</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Callen, H. B.</strong> (1985). <em>Thermodynamics and an Introduction to Thermostatistics</em> (2nd ed.). John Wiley &amp; Sons. [First &amp; Second Laws, Clausius entropy].</li>
+            <li><strong>Fermi, E.</strong> (1956). <em>Thermodynamics</em>. Dover Publications. [Isothermal, adiabatic, isobaric, isochoric cycles &amp; indicator PV diagrams].</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1 text-[11px]">8. Computational Algorithms</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
+            <li><strong>Virtanen, P. et al.</strong> (2020). SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python. <em>Nature Methods</em>, 17(3), 261–272.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-3 border-t border-slate-200 dark:border-cosmic-800 flex justify-end">
+        <button id="closeAboutBtn2" class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white font-medium rounded-lg text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom JavaScript -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

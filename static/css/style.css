@@ -1,0 +1,96 @@
+/* style.css - Physics Modelling Lab Modern Dark/Light Design */
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Category Pills */
+.cat-pill {
+  background-color: rgba(148, 163, 184, 0.12);
+  color: #64748b;
+  border: 1px solid transparent;
+}
+.dark .cat-pill {
+  background-color: rgba(30, 41, 59, 0.5);
+  color: #94a3b8;
+}
+.cat-pill:hover {
+  background-color: rgba(56, 189, 248, 0.15);
+  color: #0284c7;
+}
+.dark .cat-pill:hover {
+  background-color: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+}
+.cat-pill.active {
+  background-color: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+.dark .cat-pill.active {
+  background-color: rgba(56, 189, 248, 0.25);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+/* Custom Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #cbd5e1;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+}
+.dark input[type="range"] {
+  background: #1e293b;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0284c7;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.dark input[type="range"]::-webkit-slider-thumb {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+/* KaTeX Math Adjustments */
+.katex-display {
+  margin: 0.5em 0 !important;
+}
+.katex {
+  font-size: 1.15em !important;
+  color: inherit !important;
+}
+
+/* Plotly canvas responsiveness */
+.js-plotly-plot .plotly .modebar {
+  background: transparent !important;
+}
+
+/* Animations */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6)); }
+}
